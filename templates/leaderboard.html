@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - Green Crush{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Leaderboard Header -->
+        <div class="candy-card p-4 mb-4">
+            <div class="text-center">
+                <h1 class="mb-3">
+                    🏆 Green Crush Leaderboard 🌱
+                </h1>
+                <p class="lead text-muted">
+                    See how you rank against other eco-warriors!
+                </p>
+            </div>
+        </div>
+        
+        <!-- Your Stats -->
+        <div class="candy-card p-4 mb-4">
+            <h4 class="text-center mb-4">📊 Your Stats</h4>
+            <div class="row text-center">
+                <div class="col-4">
+                    <div class="h2 text-primary">{{ progress.score }}</div>
+                    <div class="text-muted">Total Points</div>
+                </div>
+                <div class="col-4">
+                    <div class="h2 text-success">{{ progress.completed_levels|length }}</div>
+                    <div class="text-muted">Levels Completed</div>
+                </div>
+                <div class="col-4">
+                    <div class="h2 text-warning">
+                        {% set guest_rank = namespace(value=0) %}
+                        {% for player in leaderboard %}
+                            {% if player.name == 'Guest' %}
+                                {% set guest_rank.value = loop.index %}
+                            {% endif %}
+                        {% endfor %}
+                        #{{ guest_rank.value if guest_rank.value > 0 else 'Unranked' }}
+                    </div>
+                    <div class="text-muted">Global Rank</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Leaderboard Table -->
+        <div class="candy-card p-4">
+            <h4 class="text-center mb-4">🎯 Top Eco-Warriors</h4>
+            
+            <div class="leaderboard-table p-3">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr class="table-light">
+                                <th scope="col" width="15%">Rank</th>
+                                <th scope="col" width="50%">Player</th>
+                                <th scope="col" width="35%" class="text-end">Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for player in leaderboard %}
+                                <tr class="{% if player.name == 'Guest' %}table-warning{% endif %}">
+                                    <td>
+                                        {% if loop.index == 1 %}
+                                            <span class="fs-3">🥇</span>
+                                        {% elif loop.index == 2 %}
+                                            <span class="fs-3">🥈</span>
+                                        {% elif loop.index == 3 %}
+                                            <span class="fs-3">🥉</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary fs-6">#{{ loop.index }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if player.name == 'Guest' %}
+                                                <div class="me-3">
+                                                    <span class="fs-4">👤</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="me-3">
+                                                    <span class="fs-4">
+                                                        {% if loop.index == 1 %}👑
+                                                        {% elif player.name == 'EcoMaster' %}🌿
+                                                        {% elif player.name == 'GreenGuru' %}🧘
+                                                        {% elif player.name == 'SustainableQueen' %}👸
+                                                        {% elif player.name == 'EarthHero' %}🦸
+                                                        {% elif player.name == 'ClimateChampion' %}🏆
+                                                        {% else %}🌱{% endif %}
+                                                    </span>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-bold">
+                                                    {{ player.name }}
+                                                    {% if player.name == 'Guest' %}
+                                                        <small class="badge bg-primary ms-2">You</small>
+                                                    {% endif %}
+                                                </div>
+                                                {% if loop.index <= 3 %}
+                                                    <small class="text-muted">
+                                                        {% if loop.index == 1 %}Eco Champion!
+                                                        {% elif loop.index == 2 %}Green Master
+                                                        {% elif loop.index == 3 %}Sustainability Star
+                                                        {% endif %}
+                                                    </small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="fw-bold fs-5">{{ "{:,}".format(player.score) }}</span>
+                                        <small class="text-muted d-block">points</small>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Motivational Message -->
+            <div class="text-center mt-4">
+                {% set guest_rank = namespace(value=0) %}
+                {% for player in leaderboard %}
+                    {% if player.name == 'Guest' %}
+                        {% set guest_rank.value = loop.index %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% if guest_rank.value == 1 %}
+                    <div class="alert alert-success">
+                        🎉 Congratulations! You're the top eco-warrior! Keep leading by example!
+                    </div>
+                {% elif guest_rank.value <= 3 %}
+                    <div class="alert alert-info">
+                        🌟 Amazing work! You're in the top 3! Can you reach #1?
+                    </div>
+                {% elif guest_rank.value <= 5 %}
+                    <div class="alert alert-warning">
+                        🚀 Great progress! You're in the top 5! Keep climbing!
+                    </div>
+                {% else %}
+                    <div class="alert alert-primary">
+                        💪 Every level you complete helps the planet! Keep going!
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="text-center">
+                <a href="{{ url_for('homepage') }}" class="btn btn-candy btn-lg me-3">
+                    <i class="fas fa-play"></i> Continue Playing
+                </a>
+                <button onclick="location.reload()" class="btn btn-outline-secondary">
+                    <i class="fas fa-refresh"></i> Refresh Rankings
+                </button>
+            </div>
+        </div>
+        
+        <!-- Achievement Badges -->
+        <div class="candy-card p-4 mt-4">
+            <h5 class="text-center mb-4">🏅 Your Achievements</h5>
+            <div class="row text-center">
+                <div class="col-6 col-md-3 mb-3">
+                    <div class="{% if progress.completed_levels|length >= 1 %}text-success{% else %}text-muted{% endif %}">
+                        <div class="fs-2">🌱</div>
+                        <small>First Steps</small>
+                        <div class="small">Complete 1 level</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 mb-3">
+                    <div class="{% if progress.completed_levels|length >= 3 %}text-warning{% else %}text-muted{% endif %}">
+                        <div class="fs-2">🌿</div>
+                        <small>Green Beginner</small>
+                        <div class="small">Complete 3 levels</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 mb-3">
+                    <div class="{% if progress.completed_levels|length >= 5 %}text-info{% else %}text-muted{% endif %}">
+                        <div class="fs-2">🌳</div>
+                        <small>Eco Warrior</small>
+                        <div class="small">Complete 5 levels</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 mb-3">
+                    <div class="{% if progress.completed_levels|length >= 10 %}text-danger{% else %}text-muted{% endif %}">
+                        <div class="fs-2">🏆</div>
+                        <small>Planet Hero</small>
+                        <div class="small">Complete all levels</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add some sparkle effects for top players
+document.addEventListener('DOMContentLoaded', function() {
+    const topRows = document.querySelectorAll('tbody tr:nth-child(-n+3)');
+    topRows.forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            this.style.background = 'linear-gradient(45deg, rgba(255,215,0,0.1), rgba(255,193,7,0.1))';
+        });
+        row.addEventListener('mouseleave', function() {
+            this.style.background = '';
+        });
+    });
+});
+</script>
+{% endblock %}

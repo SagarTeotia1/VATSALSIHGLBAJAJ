@@ -1,0 +1,10 @@
+Flask==2.3.3
+Jinja2==3.1.2
+requests==2.31.0
+google-generativeai==0.3.2
+python-dotenv==1.0.0
+Werkzeug==2.3.7
+# Optional: YOLO-based verification (uncomment to enable)
+# ultralytics>=8.0.0
+# opencv-python>=4.8.0
+# pillow>=9.0.0

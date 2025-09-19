@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Level {{ level.id }} - {{ level.task }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Level Header -->
+        <div class="candy-card p-4 mb-4">
+            <div class="text-center">
+                <h1 class="mb-3">
+                    <span class="badge bg-primary fs-3 px-4 py-3 rounded-pill">
+                        Level {{ level.id }}
+                    </span>
+                </h1>
+                <h2 class="text-primary mb-3">{{ level.task }}</h2>
+                <p class="lead text-muted">{{ level.description }}</p>
+                
+                <!-- Level Status -->
+                {% if status == 'completed' %}
+                    <div class="alert alert-success d-inline-block">
+                        <i class="fas fa-check-circle"></i> Level Completed!
+                    </div>
+                {% elif status == 'current' %}
+                    <div class="alert alert-warning d-inline-block">
+                        <i class="fas fa-play-circle"></i> Current Level
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Submission Section -->
+        <div class="candy-card p-4 mb-4">
+            {% if not submission %}
+                <!-- Upload Form -->
+                <h4 class="mb-4">📹 Upload Your Video</h4>
+                <p class="text-muted mb-4">
+                    Record a video showing yourself completing this sustainability task. 
+                    Make sure the video clearly demonstrates the required action!
+                </p>
+                
+                <form method="POST" action="{{ url_for('upload_file') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="level_id" value="{{ level.id }}">
+                    
+                    <div class="mb-3">
+                        <label for="file" class="form-label fw-bold">Choose Video File</label>
+                        <input type="file" class="form-control" id="file" name="file" 
+                               accept="video/*" required>
+                        <div class="form-text">
+                            Supported formats: MP4, AVI, MOV, MKV (Max size: 100MB)
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-candy btn-lg">
+                            <i class="fas fa-upload"></i> Upload Video
+                        </button>
+                    </div>
+                </form>
+                
+            {% else %}
+                <!-- Submission Status -->
+                <h4 class="mb-4">📹 Your Submission</h4>
+                
+                {% if submission.video_url %}
+                    <div class="mb-4">
+                        <h6>Video Preview:</h6>
+                        <div class="ratio ratio-16x9">
+                            <video controls class="rounded">
+                                <source src="{{ submission.video_url }}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Status:</strong>
+                        {% if submission.status == 'pending' %}
+                            <span class="badge bg-warning">⏳ Pending Review</span>
+                        {% elif submission.status == 'approved' %}
+                            <span class="badge bg-success">✅ Approved</span>
+                        {% elif submission.status == 'rejected' %}
+                            <span class="badge bg-danger">❌ Rejected</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>File:</strong> {{ submission.filename }}
+                    </div>
+                </div>
+                
+                {% if submission.feedback %}
+                    <div class="mt-3">
+                        <h6>Feedback:</h6>
+                        <div class="alert alert-info">
+                            {{ submission.feedback }}
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <!-- Verification Button -->
+                {% if submission.status == 'pending' %}
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('verify_submission', level_id=level.id) }}" 
+                           class="btn btn-success btn-lg">
+                            <i class="fas fa-robot"></i> Verify Task with AI
+                        </a>
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                Our AI will review your video to check if the task was completed correctly.
+                            </small>
+                        </div>
+                    </div>
+                {% elif submission.status == 'rejected' %}
+                    <!-- Allow re-upload -->
+                    <div class="text-center mt-4">
+                        <form method="POST" action="{{ url_for('upload_file') }}" enctype="multipart/form-data">
+                            <input type="hidden" name="level_id" value="{{ level.id }}">
+                            
+                            <div class="mb-3">
+                                <label for="file" class="form-label fw-bold">Try Again - Upload New Video</label>
+                                <input type="file" class="form-control" id="file" name="file" 
+                                       accept="video/*" required>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-redo"></i> Upload New Video
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+        
+        <!-- Navigation -->
+        <div class="candy-card p-4">
+            <div class="row">
+                <div class="col-6">
+                    {% if level.id > 1 %}
+                        <a href="{{ url_for('level_detail', level_id=level.id-1) }}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Previous Level
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="col-6 text-end">
+                    {% if level.id < 10 and level.id in progress.completed_levels %}
+                        <a href="{{ url_for('level_detail', level_id=level.id+1) }}" 
+                           class="btn btn-candy">
+                            Next Level <i class="fas fa-arrow-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="{{ url_for('homepage') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-home"></i> Back to Level Map
+                </a>
+            </div>
+        </div>
+        
+        <!-- Progress Indicator -->
+        <div class="candy-card p-3 mt-4">
+            <div class="row text-center">
+                <div class="col-4">
+                    <h5>{{ progress.score }}</h5>
+                    <small class="text-muted">Total Score</small>
+                </div>
+                <div class="col-4">
+                    <h5>{{ progress.completed_levels|length }}/{{ 10 }}</h5>
+                    <small class="text-muted">Levels Complete</small>
+                </div>
+                <div class="col-4">
+                    <h5>{{ progress.current_level }}</h5>
+                    <small class="text-muted">Current Level</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// File upload validation
+document.getElementById('file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const fileSize = file.size / 1024 / 1024; // Convert to MB
+        if (fileSize > 100) {
+            alert('File size too large! Please choose a file smaller than 100MB.');
+            e.target.value = '';
+        }
+    }
+});
+</script>
+{% endblock %}

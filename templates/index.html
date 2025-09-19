@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Green Crush - Level Map{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Progress Section -->
+    <div class="col-12 mb-4">
+        <div class="candy-card p-4">
+            <h2 class="text-center mb-4">
+                🌱 Welcome to Green Crush, Guest! 🍃
+            </h2>
+            
+            <!-- Score Display -->
+            <div class="row align-items-center mb-4">
+                <div class="col-md-8">
+                    <h5>Your Progress</h5>
+                    <div class="score-bar">
+                        <div class="score-text">Score: {{ progress.score }} points</div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="fs-4">
+                        Level {{ progress.current_level }}/{{ levels|length }}
+                    </div>
+                    <small class="text-muted">
+                        {{ progress.completed_levels|length }} completed
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Level Map -->
+    <div class="col-12">
+        <div class="candy-card p-4">
+            <h3 class="text-center mb-4">🗺️ Sustainability Challenge Map</h3>
+            
+            <!-- Level Grid -->
+            <div class="d-flex flex-wrap justify-content-center">
+                {% for level in levels %}
+                    <div class="text-center">
+                        {% if level.status == 'completed' %}
+                            <a href="{{ url_for('level_detail', level_id=level.id) }}" 
+                               class="btn level-btn level-completed text-decoration-none">
+                                <i class="fas fa-check"></i>
+                            </a>
+                        {% elif level.status == 'current' %}
+                            <a href="{{ url_for('level_detail', level_id=level.id) }}" 
+                               class="btn level-btn level-current text-decoration-none">
+                                {{ level.id }}
+                            </a>
+                        {% else %}
+                            <button class="btn level-btn level-locked" disabled>
+                                <i class="fas fa-lock"></i>
+                            </button>
+                        {% endif %}
+                        
+                        <div class="mt-2">
+                            <small class="fw-bold">Level {{ level.id }}</small><br>
+                            <small class="text-muted">{{ level.task[:20] }}{% if level.task|length > 20 %}...{% endif %}</small>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Instructions -->
+            <div class="mt-5 text-center">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <div class="level-btn level-completed mx-auto mb-2" style="width: 40px; height: 40px; font-size: 1rem;">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <small><strong>Completed</strong><br>Task finished!</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <div class="level-btn level-current mx-auto mb-2" style="width: 40px; height: 40px; font-size: 1rem;">
+                                !
+                            </div>
+                            <small><strong>Current</strong><br>Ready to play!</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <div class="level-btn level-locked mx-auto mb-2" style="width: 40px; height: 40px; font-size: 1rem;">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <small><strong>Locked</strong><br>Complete previous levels</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mini Leaderboard -->
+    <div class="col-12 mt-4">
+        <div class="candy-card p-4">
+            <h4 class="text-center mb-3">🏆 Top Players</h4>
+            <div class="table-responsive">
+                <table class="table table-borderless">
+                    <tbody>
+                        {% for player in leaderboard[:5] %}
+                            <tr class="{% if player.name == 'Guest' %}table-warning{% endif %}">
+                                <td>
+                                    {% if loop.index == 1 %}
+                                        <i class="fas fa-trophy trophy"></i>
+                                    {% elif loop.index == 2 %}
+                                        <i class="fas fa-medal text-secondary fs-5"></i>
+                                    {% elif loop.index == 3 %}
+                                        <i class="fas fa-medal text-warning fs-5"></i>
+                                    {% else %}
+                                        <span class="text-muted">{{ loop.index }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold">{{ player.name }}</td>
+                                <td class="text-end">{{ player.score }} pts</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center">
+                <a href="{{ url_for('leaderboard_page') }}" class="btn btn-candy">
+                    View Full Leaderboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
